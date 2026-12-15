@@ -15,7 +15,7 @@ import type { EliasProps } from "@/components/ui/elias-author-hero";
  * }
  */
 const DEMO_PROPS: EliasProps = {
-  brand: { name: "Elias", href: "#top" },
+  brand: { name: "Elias", href: "#top", logo: "/logo.svg" },
   navLinks: {
     left: [
       { label: "Home", href: "#top", active: true },

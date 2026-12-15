@@ -46,6 +46,16 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  --animate-line-shadow: line-shadow 15s linear infinite;
+}
+
+@keyframes line-shadow {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 100% -100%;
+  }
 }
 
 :root {
@@ -159,5 +169,166 @@ html .ea-hero {
 @media (min-width: 1024px) {
   .ea-section-wrap {
     --ea-gutter: 40px;
+  }
+}
+
+/* Scoped overrides so FluidTyping sits seamlessly inside the archival inquiry card */
+.ea-fluid-inquiry {
+  --fluid-typing-palette-light: #171412;
+  --fluid-typing-color: #171412;
+}
+
+.ea-fluid-inquiry .fluid-typing-stage[data-fluid-typing-mode="manual"] {
+  justify-content: flex-start;
+  align-items: stretch;
+  padding: 16px 18px;
+}
+
+.ea-fluid-inquiry .fluid-typing-stage[data-fluid-typing-mode="manual"] .fluid-typing-copy {
+  width: 100%;
+  align-items: flex-start;
+  padding: 0;
+  font-family: var(--font-ibm-plex-mono), "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 14.5px;
+  line-height: 1.65;
+  letter-spacing: 0;
+  color: #171412;
+}
+
+.ea-fluid-inquiry .fluid-typing-input {
+  min-height: 152px;
+  width: 100%;
+  color: #171412;
+}
+
+.ea-fluid-inquiry .fluid-typing-input:empty::before {
+  color: #5c5652;
+  opacity: 0.72;
+}
+
+.ea-fluid-inquiry .fluid-typing-caret {
+  background: #ff4829;
+  width: 2px;
+}
+
+/* Transparent Liquid Glass navbar logo (commanding centerpiece of the header, no box) */
+.ea-nav-logo-glass {
+  position: relative;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 142px;
+  height: 50px;
+  overflow: visible;
+  background: transparent;
+}
+
+.ea-nav-logo-glass .ea-nav-glass-canvas {
+  position: relative;
+  width: 266px;
+  height: 208px;
+  min-height: 0;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+@media (min-width: 640px) {
+  .ea-nav-logo-glass {
+    width: 148px;
+    height: 52px;
+  }
+
+  .ea-nav-logo-glass .ea-nav-glass-canvas {
+    width: 280px;
+    height: 216px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .ea-nav-logo-glass {
+    width: 172px;
+    height: 56px;
+  }
+
+  .ea-nav-logo-glass .ea-nav-glass-canvas {
+    width: 320px;
+    height: 248px;
+  }
+}
+
+/* Chromatic header CTA button sizing and editorial typography alignment */
+.ea-nav-cta .ea-nav-chromatic {
+  font-family: var(--font-ea-sans, var(--font-figtree), var(--font-inter), sans-serif);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Keep CONTACT label and icon crisp across bright yellow, cyan, and lime spectrum phases */
+.ea-nav-cta .ea-nav-chromatic .chromatic-button-content {
+  z-index: 1;
+  color: #ffffff;
+  text-shadow:
+    0 1px 2px rgb(12 10 14 / 0.92),
+    0 0 8px rgb(12 10 14 / 0.65);
+}
+
+.ea-nav-cta .ea-nav-chromatic .chromatic-button-content::before {
+  content: "";
+  position: absolute;
+  inset: -5px -12px;
+  z-index: -1;
+  border-radius: 999px;
+  background: radial-gradient(
+    ellipse at center,
+    rgb(14 11 16 / 0.58) 0%,
+    rgb(14 11 16 / 0.34) 55%,
+    transparent 100%
+  );
+  filter: blur(4px);
+  pointer-events: none;
+}
+
+.ea-nav-cta .ea-nav-chromatic .chromatic-button-content svg {
+  filter:
+    drop-shadow(0 1px 2px rgb(12 10 14 / 0.9))
+    drop-shadow(0 0 6px rgb(12 10 14 / 0.55));
+}
+
+.ea-has-cursor .ea-nav-cta .ea-nav-chromatic {
+  cursor: none;
+}
+
+@media (max-width: 1023px) {
+  .ea-nav-cta .ea-nav-chromatic {
+    min-width: 44px;
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+  }
+
+  .ea-nav-cta .ea-nav-chromatic .chromatic-button-content::before {
+    inset: -5px;
+  }
+
+  .ea-nav-cta .ea-nav-chromatic-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .ea-nav-cta .ea-nav-chromatic {
+    min-width: 146px;
+    height: 46px;
+    min-height: 46px;
+    padding: 0 20px;
   }
 }

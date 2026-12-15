@@ -1,6 +1,10 @@
 import { Fragment } from "react";
 import Image from "next/image";
-import { ArrowUpIcon, ArrowUpRightIcon } from "lucide-react";
+import { InquiryForm } from "@/components/inquiry-form";
+import {
+  ProjectInquireButton,
+  ProjectsBubbleSection,
+} from "@/components/projects-bubble";
 
 /* ----------------------------- Data ----------------------------- */
 
@@ -257,11 +261,7 @@ export function PortfolioSections() {
       </section>
 
       {/* 02 / PROJECTS */}
-      <section
-        id="projects"
-        aria-labelledby="projects-heading"
-        className="scroll-mt-6 border-t border-[#171412]/12 py-20 sm:py-24 lg:py-28"
-      >
+      <ProjectsBubbleSection>
         <div className="ea-section-wrap">
           {/* Section header */}
           <div className="mb-14 flex flex-col gap-8 lg:mb-16 lg:flex-row lg:items-end lg:justify-between">
@@ -351,25 +351,22 @@ export function PortfolioSections() {
                     {project.stack.join(", ")}
                   </p>
 
-                  <a
+                  <ProjectInquireButton
                     href={project.href}
-                    className="inline-flex items-center gap-1.5 text-[12px] font-semibold tracking-[0.12em] uppercase text-[#171412] underline decoration-[#171412]/30 underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#ff4829]"
-                  >
-                    <span>Inquire</span>
-                    <ArrowUpRightIcon aria-hidden className="size-3.5 text-[#ff4829]" strokeWidth={2} />
-                  </a>
+                    projectTitle={project.title}
+                  />
                 </div>
               </article>
             ))}
           </div>
         </div>
-      </section>
+      </ProjectsBubbleSection>
 
-      {/* 03 & 04 / ABOUT + CONTACT COLOPHON */}
-      <footer className="border-t border-[#171412]/12 py-20 sm:py-24">
+      {/* 03 & 04 / ABOUT + CONTACT */}
+      <div className="border-t border-[#171412]/12 py-20 sm:py-24 lg:py-28">
         <div className="ea-section-wrap">
-          <div className="grid grid-cols-1 gap-y-14 lg:grid-cols-12 lg:gap-x-10">
-            <section id="about" aria-labelledby="about-heading" className="scroll-mt-6 lg:col-span-6">
+          <div className="grid grid-cols-1 gap-y-14 lg:grid-cols-12 lg:gap-x-12">
+            <section id="about" aria-labelledby="about-heading" className="scroll-mt-6 lg:col-span-5">
               <p className="mb-4 flex items-center gap-[0.65em] text-[11px] font-medium tracking-[0.2em] uppercase text-[#171412]">
                 <span className="font-mono text-[#77716e]">03</span>
                 <span aria-hidden className="text-[#ff4829]">
@@ -393,9 +390,51 @@ export function PortfolioSections() {
                 engineering — shaping interfaces, portfolios, and web tools that
                 stay legible and composed long after launch.
               </p>
+
+              <div className="mt-10 border-t border-[#171412]/10 pt-8">
+                <p className="font-mono text-[15px] text-[#171412]">
+                  <a
+                    href="mailto:hello@eliasmonroe.com"
+                    className="underline decoration-[#ff4829] decoration-2 underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#ff4829]"
+                  >
+                    hello@eliasmonroe.com
+                  </a>
+                </p>
+
+                <p className="mt-5 inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.18em] uppercase text-[#77716e]">
+                  <span aria-hidden className="h-[7px] w-[7px] rounded-full bg-[#ff4829]" />
+                  <span>Available</span>
+                  <span aria-hidden className="text-[#ff4829]">
+                    ·
+                  </span>
+                  <span className="text-[#171412]">Select Projects</span>
+                </p>
+
+                <ul aria-label="About social links" className="mt-5 flex flex-wrap items-center gap-2.5 text-[13.5px] text-[#171412]">
+                  {SOCIAL_LINKS.map((link, idx) => (
+                    <Fragment key={link.label}>
+                      {idx > 0 && (
+                        <li aria-hidden className="text-[#ff4829]">
+                          /
+                        </li>
+                      )}
+                      <li>
+                        <a
+                          href={link.href}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="underline decoration-[#171412]/25 underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#ff4829]"
+                        >
+                          {link.label}
+                        </a>
+                      </li>
+                    </Fragment>
+                  ))}
+                </ul>
+              </div>
             </section>
 
-            <section id="contact" aria-labelledby="contact-heading" className="scroll-mt-6 lg:col-span-6">
+            <section id="contact" aria-labelledby="contact-heading" className="scroll-mt-6 lg:col-span-7">
               <p className="mb-4 flex items-center gap-[0.65em] text-[11px] font-medium tracking-[0.2em] uppercase text-[#171412]">
                 <span className="font-mono text-[#77716e]">04</span>
                 <span aria-hidden className="text-[#ff4829]">
@@ -408,76 +447,19 @@ export function PortfolioSections() {
                 id="contact-heading"
                 className="mb-5 text-[26px] leading-[1.16] font-medium tracking-[-0.015em] text-[#171412]"
               >
-                Open for select collaborations and portfolio inquiries.
+                Have an inquiry or project in mind?
               </h2>
 
-              <hr className="mb-5 h-[2px] w-[52px] border-0 bg-[#ff4829]" />
+              <hr className="mb-7 h-[2px] w-[52px] border-0 bg-[#ff4829]" />
 
-              <p className="font-mono text-[16px] text-[#171412]">
-                <a
-                  href="mailto:hello@eliasmonroe.com"
-                  className="underline decoration-[#ff4829] decoration-2 underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#ff4829]"
-                >
-                  hello@eliasmonroe.com
-                </a>
-              </p>
-
-              <p className="mt-5 inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.18em] uppercase text-[#77716e]">
-                <span aria-hidden className="h-[7px] w-[7px] rounded-full bg-[#ff4829]" />
-                <span>Available</span>
-                <span aria-hidden className="text-[#ff4829]">
-                  ·
-                </span>
-                <span className="text-[#171412]">Select Projects</span>
-              </p>
-
-              <ul aria-label="Footer social links" className="mt-5 flex flex-wrap items-center gap-2.5 text-[13.5px] text-[#171412]">
-                {SOCIAL_LINKS.map((link, idx) => (
-                  <Fragment key={link.label}>
-                    {idx > 0 && (
-                      <li aria-hidden className="text-[#ff4829]">
-                        /
-                      </li>
-                    )}
-                    <li>
-                      <a
-                        href={link.href}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="underline decoration-[#171412]/25 underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#ff4829]"
-                      >
-                        {link.label}
-                      </a>
-                    </li>
-                  </Fragment>
-                ))}
-              </ul>
+              <InquiryForm
+                recipientName="Elias Monroe"
+                recipientEmail="hello@eliasmonroe.com"
+              />
             </section>
           </div>
-
-          <div className="mt-16 grid grid-cols-1 gap-4 border-t border-[#171412]/12 pt-6 font-mono text-[11px] tracking-[0.16em] uppercase text-[#77716e] sm:grid-cols-3 sm:items-center">
-            <p className="sm:justify-self-start">Elias Monroe — Portfolio</p>
-            <p className="normal-case tracking-[0.06em] sm:justify-self-center">
-              Built by{" "}
-              <a
-                href="https://growitate.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-bold tracking-[0.16em] uppercase text-[#171412] underline decoration-[#171412]/30 underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#ff4829]"
-              >
-                GROWITATE
-              </a>
-            </p>
-            <a
-              href="#top"
-              className="inline-flex items-center gap-1.5 text-[#171412] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#ff4829] sm:justify-self-end"
-            >
-              <span>Back to top</span>
-              <ArrowUpIcon aria-hidden className="size-3.5 text-[#ff4829]" strokeWidth={2} />
-            </a>
-          </div>
         </div>
-      </footer>
+      </div>
     </div>
   );
 }

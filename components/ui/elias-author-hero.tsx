@@ -18,6 +18,8 @@ import type { PointerEvent as ReactPointerEvent, SVGProps } from 'react'
 import { animate, AnimatePresence, domAnimation, LazyMotion, m, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react'
 import type { MotionStyle, Transition } from 'motion/react'
 import { ArrowRightIcon, ArrowUpRightIcon } from 'lucide-react'
+import { ChromaticButton } from '@/components/chromatic-button'
+import { LiquidGlassLogo, type LiquidGlassLogoHandle } from '@/components/liquid-glass-logo'
 
 // Joins the truthy class names; the block's classes are passed through untouched
 const cn = (...classes: Array< string | false | null | undefined >) => classes.filter(Boolean).join(' ')
@@ -121,8 +123,8 @@ export interface EliasSplash {
 type Overrides< T > = { [K in keyof T]?: T[K] extends object ? Partial< T[K] > : T[K] }
 
 export interface EliasProps {
-  /** Wordmark in the navbar and where it links. Default: empty */
-  brand?: { name: string; href: string }
+  /** Wordmark in the navbar and where it links (optional SVG/image logo URL enables Liquid Glass Logo). Default: empty */
+  brand?: { name: string; href: string; logo?: string }
   /** Navbar links: the first group sits left of the wordmark, the second to its right. Default: none */
   navLinks?: { left: EliasNavItem[]; right: EliasNavItem[] }
   /** The navbar's call-to-action button. Default: not shown */
@@ -188,7 +190,7 @@ const MEDIA = {
 }
 
 interface EliasContextValue {
-  BRAND: { name: string; href: string }
+  BRAND: { name: string; href: string; logo?: string }
   NAV_LINKS: { left: EliasNavItem[]; right: EliasNavItem[] }
   NAV_CTA: { label: string; href: string } | undefined
   NAV_STATUS: { label: string; detail: string }
@@ -404,7 +406,7 @@ type InkButtonProps = {
  * The hero's one button style: an outlined pill with an orange disc. On hover ink floods the pill outward from the
  * disc, the label turns to the page colour, and the arrow leaves its disc as a fresh one slides in.
  */
-const InkButton = ({ label, icon = 'right', href, disabled = false, onClick, className }: InkButtonProps) => {
+export const InkButton = ({ label, icon = 'right', href, disabled = false, onClick, className }: InkButtonProps) => {
   // Vars
   const Arrow = icon === 'up-right' ? ArrowUpRightIcon : ArrowRightIcon
   const classes = cn('ea-cta', icon === 'up-right' && 'ea-cta-diagonal', className)
@@ -849,6 +851,26 @@ const HeroNavbar = () => {
   const { BRAND, MOTION, NAV_CTA, NAV_LINKS, NAV_STATUS } = useElias()
   const reduceMotion = useReduce()
   const started = useIntroStarted()
+  const glassLogoRef = useRef< LiquidGlassLogoHandle >(null)
+
+  const handleCtaClick = useCallback(
+    (href: string) => {
+      if (href.startsWith('#')) {
+        const id = href.slice(1)
+        const target = id ? document.getElementById(id) : null
+
+        if (target) {
+          target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' })
+          window.history.pushState(null, '', href)
+
+          return
+        }
+      }
+
+      window.location.assign(href)
+    },
+    [reduceMotion]
+  )
 
   // Vars
   const { left, right } = NAV_LINKS
@@ -856,19 +878,48 @@ const HeroNavbar = () => {
   return (
     <header className='ea-wrap'>
       <nav aria-label='Main' className='ea-nav'>
-        <a
-          href={BRAND.href}
-          className='ea-nav-logo font-ea-display text-ea-accent overflow-y-clip leading-none font-black tracking-[-0.045em] uppercase'
-        >
-          <m.span
-            className='block'
-            initial={{ transform: 'translateY(105%)' }}
-            animate={started ? { transform: 'translateY(0%)' } : undefined}
-            transition={reveal(reduceMotion, MOTION.delays.nav, 0.9)}
+        {BRAND.logo ? (
+          <a
+            href={BRAND.href}
+            aria-label={BRAND.name}
+            className='ea-nav-logo ea-nav-logo-glass'
+            onPointerEnter={() => {
+              if (started && !reduceMotion) glassLogoRef.current?.replay()
+            }}
           >
-            {BRAND.name}
-          </m.span>
-        </a>
+            <LiquidGlassLogo
+              ref={glassLogoRef}
+              logo={BRAND.logo}
+              ending='logo'
+              logoColor='original'
+              logoSize={164}
+              logoScale={0.98}
+              finalLogoScale={1}
+              tile={false}
+              theme='light'
+              background='#f6f4f0'
+              paused={!started}
+              delay={0.1}
+              className='ea-nav-glass-canvas'
+              style={{ background: 'transparent' }}
+              aria-label={BRAND.name}
+            />
+          </a>
+        ) : (
+          <a
+            href={BRAND.href}
+            className='ea-nav-logo font-ea-display text-ea-accent overflow-y-clip leading-none font-black tracking-[-0.045em] uppercase'
+          >
+            <m.span
+              className='block'
+              initial={{ transform: 'translateY(105%)' }}
+              animate={started ? { transform: 'translateY(0%)' } : undefined}
+              transition={reveal(reduceMotion, MOTION.delays.nav, 0.9)}
+            >
+              {BRAND.name}
+            </m.span>
+          </a>
+        )}
 
         <m.p
           className='ea-nav-status'
@@ -896,14 +947,35 @@ const HeroNavbar = () => {
           ))}
         </ul>
 
-        <m.div
-          className='ea-nav-cta'
-          initial={{ opacity: 0, transform: 'translateY(8px)' }}
-          animate={started ? { opacity: 1, transform: 'translateY(0px)' } : undefined}
-          transition={reveal(reduceMotion, MOTION.delays.nav + 0.15 + right.length * 0.08, 0.8)}
-        >
-          {NAV_CTA && <InkButton label={NAV_CTA.label} href={NAV_CTA.href} icon='up-right' />}
-        </m.div>
+        <div className='ea-nav-cta'>
+          {NAV_CTA && (
+            <ChromaticButton
+              color='#b126ff'
+              colorMode='spectrum'
+              speed={0.7}
+              paused={false}
+              phase={0}
+              feather={100}
+              projectionScale={174.7}
+              intensity={1.4}
+              grain={0.105}
+              seed={7}
+              borderRadius={50}
+              hoverEffect='brighten'
+              entrance={started ? 'blur-up' : 'none'}
+              entranceSpeed={1}
+              entranceBlur={10}
+              entranceDistance={20}
+              entranceScale={0.65}
+              className='ea-nav-chromatic'
+              aria-label={NAV_CTA.label}
+              onClick={() => handleCtaClick(NAV_CTA.href)}
+            >
+              <span className='ea-nav-chromatic-label'>{NAV_CTA.label}</span>
+              <ArrowUpRightIcon aria-hidden className='size-4 shrink-0' strokeWidth={2} />
+            </ChromaticButton>
+          )}
+        </div>
       </nav>
     </header>
   )
