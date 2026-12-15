@@ -1,10 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  /* Static export into ./out (generates out/index.html for static hosts) */
+  output: "export",
+  images: {
+    unoptimized: true,
+  },
   allowedDevOrigins: ["*.trycloudflare.com"],
-  cacheComponents: true,
-  partialPrefetching: true,
   typescript: {
     // Type checking is verified via `npm run typecheck` (`tsc --noEmit`);
     // skip the redundant in-build `tsc` subprocess on constrained deploy hosts.

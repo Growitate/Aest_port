@@ -14,6 +14,7 @@ type FieldErrors = Partial<Record<FieldName, string>>;
 
 interface InquiryReceipt {
   id: string;
+  name: string;
   email: string;
   message: string;
 }
@@ -31,7 +32,6 @@ export function InquiryForm({
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-  const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [receipt, setReceipt] = useState<InquiryReceipt | null>(null);
   const fluidBoxRef = useRef<HTMLDivElement>(null);
@@ -84,7 +84,6 @@ export function InquiryForm({
   };
 
   const clearFieldError = (field: FieldName) => {
-    setSubmitError(null);
     setFieldErrors((prev) => {
       if (!prev[field]) return prev;
       const next = { ...prev };
@@ -93,7 +92,7 @@ export function InquiryForm({
     });
   };
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (submitting) return;
 
@@ -110,56 +109,30 @@ export function InquiryForm({
     }
 
     setSubmitting(true);
-    setSubmitError(null);
     setFieldErrors({});
 
-    try {
-      const response = await fetch("/api/inquiries", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: name.trim(),
-          email: email.trim(),
-          message: message.trim(),
-        }),
-      });
+    const id = `INQ-${Date.now().toString(36).toUpperCase().slice(-6)}`;
 
-      const data = (await response.json().catch(() => null)) as
-        | { ok?: boolean; id?: string; error?: string; fieldErrors?: FieldErrors }
-        | null;
-
-      if (!response.ok || !data?.ok || !data.id) {
-        if (data?.fieldErrors) {
-          setFieldErrors(data.fieldErrors);
-        }
-        setSubmitError(
-          data?.error ??
-            `Couldn't send your inquiry right now. Please try again or email ${recipientEmail} directly.`
-        );
-        return;
-      }
-
-      setReceipt({
-        id: data.id,
-        email: email.trim(),
-        message: message.trim(),
-      });
-      setName("");
-      setEmail("");
-      setMessage("");
-    } catch {
-      const offline = typeof navigator !== "undefined" && !navigator.onLine;
-      setSubmitError(
-        offline
-          ? "You appear to be offline. Your message is still here — reconnect and try again."
-          : `Couldn't reach the server right now. Your message is still here — try again or email ${recipientEmail} directly.`
-      );
-    } finally {
-      setSubmitting(false);
-    }
+    setReceipt({
+      id,
+      name: name.trim(),
+      email: email.trim(),
+      message: message.trim(),
+    });
+    setName("");
+    setEmail("");
+    setMessage("");
+    setSubmitting(false);
   };
 
   if (receipt) {
+    const mailSubject = encodeURIComponent(
+      `Portfolio Inquiry (${receipt.id})${receipt.name ? ` — ${receipt.name}` : ""}`
+    );
+    const mailBody = encodeURIComponent(
+      `${receipt.message}\n\n---\nFrom: ${receipt.name || "Portfolio Visitor"} (${receipt.email})\nRef: ${receipt.id}`
+    );
+
     return (
       <div
         role="status"
@@ -179,7 +152,7 @@ export function InquiryForm({
         </div>
 
         <p className="text-[18px] leading-[1.3] font-medium text-[#171412]">
-          Your note to {recipientName} is in.
+          Your note to {recipientName} is ready.
         </p>
         <p className="mt-2 text-[14.5px] leading-[1.6] font-light text-[#77716e]">
           Replies will go to{" "}
@@ -203,10 +176,11 @@ export function InquiryForm({
           </button>
 
           <a
-            href={`mailto:${recipientEmail}`}
-            className="font-mono text-[12px] text-[#5c5652] underline decoration-[#171412]/25 underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#ff4829]"
+            href={`mailto:${recipientEmail}?subject=${mailSubject}&body=${mailBody}`}
+            className="inline-flex items-center gap-1.5 font-mono text-[12px] text-[#171412] underline decoration-[#ff4829] decoration-2 underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#ff4829]"
           >
-            Or email {recipientEmail}
+            <span>Open in email app</span>
+            <ArrowUpRightIcon aria-hidden className="size-3.5 text-[#ff4829]" strokeWidth={2} />
           </a>
         </div>
       </div>
@@ -228,15 +202,6 @@ export function InquiryForm({
           Direct to {recipientName}
         </p>
       </div>
-
-      {submitError && (
-        <div
-          role="alert"
-          className="mb-5 rounded-[4px] border border-[#ff4829]/40 bg-[#ff4829]/8 px-4 py-3 text-[13.5px] leading-[1.5] text-[#171412]"
-        >
-          {submitError}
-        </div>
-      )}
 
       <div className="flex flex-col gap-5">
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
