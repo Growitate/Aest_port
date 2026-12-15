@@ -1,20 +1,57 @@
 "use client";
 
-import { useRef } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import dynamic from "next/dynamic";
 import { ArrowUpRightIcon } from "lucide-react";
-import { SoapBubbleButton, SoapBubbleMaterial } from "@/components/soap-bubble";
+
+const ProjectsBubbleMaterial = dynamic(
+  () =>
+    import("@/components/projects-bubble-runtime").then(
+      (mod) => mod.ProjectsBubbleMaterial
+    ),
+  { ssr: false }
+);
+
+const LiveProjectInquireButton = dynamic(
+  () =>
+    import("@/components/projects-bubble-runtime").then(
+      (mod) => mod.LiveProjectInquireButton
+    ),
+  { ssr: false }
+);
+
+const BubbleActiveContext = createContext(false);
 
 interface ProjectsBubbleSectionProps {
   children: ReactNode;
 }
 
 /**
- * Light-glass SoapBubbleMaterial provider scoped to the Selected Projects section,
- * preserving the approved Light glass defaults and configured lighting/reflection values.
+ * Defers loading the heavy WebGL SoapBubble + html-to-image bundle until the
+ * Selected Projects section approaches the viewport, keeping initial paint fast.
  */
 export function ProjectsBubbleSection({ children }: ProjectsBubbleSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
+  const [active, setActive] = useState(false);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || active) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setActive(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "450px 0px" }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [active]);
 
   return (
     <section
@@ -24,41 +61,15 @@ export function ProjectsBubbleSection({ children }: ProjectsBubbleSectionProps) 
       aria-labelledby="projects-heading"
       className="scroll-mt-6 border-t border-[#171412]/12 bg-[#f6f4f0] py-20 sm:py-24 lg:py-28"
     >
-      <SoapBubbleMaterial
-        backdrop={sectionRef}
-        glass={0.95}
-        iridescence={0.5}
-        filmScale={4.85}
-        oilOpacity={1}
-        oilCoverage={0.73}
-        oilEdge={18}
-        oilEdgeFade={2.33}
-        clearCenter={0.57}
-        thickness={480}
-        drainage={0.35}
-        swirl={0.5}
-        reflectivity={1.3}
-        refraction={0.15}
-        dispersion={1}
-        bevel={14}
-        windowLength={1.3}
-        windowMargin={0.85}
-        windowBend={0.75}
-        windowSize={0.75}
-        windowWidth={0.8}
-        windowGradient={0.96}
-        windowHead={0.7}
-        windowTail={0.6}
-        glintSize={1.65}
-        glintIntensity={0}
-        glintDistance={-0.45}
-        glintHeight={0.65}
-        windowIntensity={0.85}
-        windowTwin={false}
-        bottomShadeColor="#ffffff"
-      >
-        {children}
-      </SoapBubbleMaterial>
+      <BubbleActiveContext.Provider value={active}>
+        {active ? (
+          <ProjectsBubbleMaterial backdropRef={sectionRef}>
+            {children}
+          </ProjectsBubbleMaterial>
+        ) : (
+          children
+        )}
+      </BubbleActiveContext.Provider>
     </section>
   );
 }
@@ -72,6 +83,8 @@ export function ProjectInquireButton({
   href,
   projectTitle,
 }: ProjectInquireButtonProps) {
+  const active = useContext(BubbleActiveContext);
+
   const handleClick = () => {
     if (href.startsWith("#")) {
       const target = document.getElementById(href.slice(1));
@@ -85,14 +98,24 @@ export function ProjectInquireButton({
     window.location.assign(href);
   };
 
+  if (active) {
+    return (
+      <LiveProjectInquireButton
+        projectTitle={projectTitle}
+        onClick={handleClick}
+      />
+    );
+  }
+
   return (
-    <SoapBubbleButton
+    <button
+      type="button"
       aria-label={`Inquire about ${projectTitle}`}
-      className="text-[12px] tracking-[0.12em] uppercase text-[#171412]"
       onClick={handleClick}
+      className="inline-flex min-h-[33px] items-center justify-center gap-1.5 rounded-full border border-[#171412]/12 bg-[#ffffff]/55 px-[15px] text-[12px] font-semibold tracking-[0.12em] uppercase text-[#171412] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#ff4829]"
     >
       <span>Inquire</span>
       <ArrowUpRightIcon aria-hidden className="size-3.5 text-[#ff4829]" strokeWidth={2.2} />
-    </SoapBubbleButton>
+    </button>
   );
 }

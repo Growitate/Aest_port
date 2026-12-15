@@ -39,6 +39,9 @@ export default function RootLayout({
       lang="en"
       className={`${inter.variable} ${figtree.variable} ${ibmPlexMono.variable} h-full antialiased`}
     >
+      <head>
+        <link rel="preload" href="/logo.svg" as="image" type="image/svg+xml" />
+      </head>
       <body suppressHydrationWarning className="min-h-full flex flex-col">
         {children}
       </body>

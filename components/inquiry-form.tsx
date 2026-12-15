@@ -1,8 +1,9 @@
 "use client";
 
 import { useRef, useState } from "react";
-import type { FocusEvent, FormEvent } from "react";
+import type { FocusEvent, FormEvent, KeyboardEvent, RefObject } from "react";
 import { ArrowUpRightIcon, CheckIcon } from "lucide-react";
+import { ChromaticButton } from "@/components/chromatic-button";
 import { FluidTyping } from "@/components/fluid-typing";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -34,12 +35,20 @@ export function InquiryForm({
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [receipt, setReceipt] = useState<InquiryReceipt | null>(null);
+  const nameBoxRef = useRef<HTMLDivElement>(null);
+  const emailBoxRef = useRef<HTMLDivElement>(null);
   const fluidBoxRef = useRef<HTMLDivElement>(null);
 
-  const focusInquiryInput = () => {
+  const focusBoxInput = (boxRef: RefObject<HTMLDivElement | null>) => {
     if (submitting) return;
-    const textbox = fluidBoxRef.current?.querySelector<HTMLElement>('[role="textbox"]');
+    const textbox = boxRef.current?.querySelector<HTMLElement>('[role="textbox"]');
     textbox?.focus();
+  };
+
+  const handleSingleLineKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+    }
   };
 
   const validateField = (field: FieldName, value: string): string | undefined => {
@@ -78,9 +87,13 @@ export function InquiryForm({
     });
   };
 
-  const handleFluidBlurCapture = (event: FocusEvent<HTMLDivElement>) => {
+  const handleBoxBlurCapture = (
+    field: FieldName,
+    value: string,
+    event: FocusEvent<HTMLDivElement>
+  ) => {
     if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
-    handleBlur("message", message);
+    handleBlur(field, value);
   };
 
   const clearFieldError = (field: FieldName) => {
@@ -206,33 +219,53 @@ export function InquiryForm({
       <div className="flex flex-col gap-5">
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <div className="flex flex-col gap-2">
-            <label
-              htmlFor="inquiry-name"
-              className="text-[11px] font-semibold tracking-[0.18em] uppercase text-[#171412]"
+            <span
+              id="inquiry-name-label"
+              onClick={() => focusBoxInput(nameBoxRef)}
+              className="cursor-pointer text-[11px] font-semibold tracking-[0.18em] uppercase text-[#171412]"
             >
               Name{" "}
               <span className="font-normal tracking-[0.08em] text-[#77716e]">
                 (Optional)
               </span>
-            </label>
-            <input
-              id="inquiry-name"
-              name="name"
-              type="text"
-              autoComplete="name"
-              maxLength={MAX_NAME_LENGTH}
-              value={name}
-              disabled={submitting}
-              aria-invalid={Boolean(fieldErrors.name)}
-              aria-describedby={fieldErrors.name ? "inquiry-name-error" : undefined}
-              placeholder="Your name"
-              onChange={(e) => {
-                setName(e.target.value);
-                clearFieldError("name");
+            </span>
+            <div
+              ref={nameBoxRef}
+              onClick={(event) => {
+                if (event.target instanceof Element && event.target.closest('[role="textbox"]')) return;
+                focusBoxInput(nameBoxRef);
               }}
-              onBlur={(e) => handleBlur("name", e.target.value)}
-              className="w-full rounded-[6px] border border-[#171412]/20 bg-[#f6f4f0] px-3.5 py-2.5 text-[14.5px] text-[#171412] placeholder:font-mono placeholder:text-[13px] placeholder:text-[#77716e]/80 focus-visible:border-[#ff4829] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff4829]/25 disabled:opacity-60 aria-[invalid=true]:border-[#ff4829]"
-            />
+              onKeyDownCapture={handleSingleLineKeyDown}
+              onBlurCapture={(event) => handleBoxBlurCapture("name", name, event)}
+              data-invalid={Boolean(fieldErrors.name) || undefined}
+              className="overflow-hidden rounded-[12px] border border-[#171412]/18 bg-[#f6f4f0] focus-within:border-[#ff4829] focus-within:ring-2 focus-within:ring-[#ff4829]/25 data-[invalid=true]:border-[#ff4829]"
+            >
+              <FluidTyping
+                typingMode="manual"
+                value={name}
+                onValueChange={(next) => {
+                  const cleaned = next.replace(/[\r\n]+/g, " ").slice(0, MAX_NAME_LENGTH);
+                  setName(cleaned);
+                  clearFieldError("name");
+                }}
+                placeholder="Your name"
+                inputLabel="Name"
+                palette="solar"
+                theme="light"
+                backgroundColor="#f6f4f0"
+                blueColor="#f5a484"
+                lavenderColor="#ead1c0"
+                highlightColor="#fffdf9"
+                seed={2}
+                height={48}
+                borderRadius={11}
+                paused={submitting}
+                naturalRhythm
+                interactive
+                className={`ea-fluid-inquiry ea-fluid-field ${submitting ? "pointer-events-none opacity-65" : ""}`}
+                aria-label="Name"
+              />
+            </div>
             {fieldErrors.name && (
               <p id="inquiry-name-error" className="text-[12.5px] text-[#c9361c]">
                 {fieldErrors.name}
@@ -241,30 +274,50 @@ export function InquiryForm({
           </div>
 
           <div className="flex flex-col gap-2">
-            <label
-              htmlFor="inquiry-email"
-              className="text-[11px] font-semibold tracking-[0.18em] uppercase text-[#171412]"
+            <span
+              id="inquiry-email-label"
+              onClick={() => focusBoxInput(emailBoxRef)}
+              className="cursor-pointer text-[11px] font-semibold tracking-[0.18em] uppercase text-[#171412]"
             >
               Email <span aria-hidden className="text-[#ff4829]">*</span>
-            </label>
-            <input
-              id="inquiry-email"
-              name="email"
-              type="email"
-              required
-              autoComplete="email"
-              value={email}
-              disabled={submitting}
-              aria-invalid={Boolean(fieldErrors.email)}
-              aria-describedby={fieldErrors.email ? "inquiry-email-error" : undefined}
-              placeholder="you@example.com"
-              onChange={(e) => {
-                setEmail(e.target.value);
-                clearFieldError("email");
+            </span>
+            <div
+              ref={emailBoxRef}
+              onClick={(event) => {
+                if (event.target instanceof Element && event.target.closest('[role="textbox"]')) return;
+                focusBoxInput(emailBoxRef);
               }}
-              onBlur={(e) => handleBlur("email", e.target.value)}
-              className="w-full rounded-[6px] border border-[#171412]/20 bg-[#f6f4f0] px-3.5 py-2.5 text-[14.5px] text-[#171412] placeholder:font-mono placeholder:text-[13px] placeholder:text-[#77716e]/80 focus-visible:border-[#ff4829] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff4829]/25 disabled:opacity-60 aria-[invalid=true]:border-[#ff4829]"
-            />
+              onKeyDownCapture={handleSingleLineKeyDown}
+              onBlurCapture={(event) => handleBoxBlurCapture("email", email, event)}
+              data-invalid={Boolean(fieldErrors.email) || undefined}
+              className="overflow-hidden rounded-[12px] border border-[#171412]/18 bg-[#f6f4f0] focus-within:border-[#ff4829] focus-within:ring-2 focus-within:ring-[#ff4829]/25 data-[invalid=true]:border-[#ff4829]"
+            >
+              <FluidTyping
+                typingMode="manual"
+                value={email}
+                onValueChange={(next) => {
+                  const cleaned = next.replace(/\s+/g, "");
+                  setEmail(cleaned);
+                  clearFieldError("email");
+                }}
+                placeholder="you@example.com"
+                inputLabel="Email"
+                palette="solar"
+                theme="light"
+                backgroundColor="#f6f4f0"
+                blueColor="#f5a484"
+                lavenderColor="#ead1c0"
+                highlightColor="#fffdf9"
+                seed={3}
+                height={48}
+                borderRadius={11}
+                paused={submitting}
+                naturalRhythm
+                interactive
+                className={`ea-fluid-inquiry ea-fluid-field ${submitting ? "pointer-events-none opacity-65" : ""}`}
+                aria-label="Email"
+              />
+            </div>
             {fieldErrors.email && (
               <p id="inquiry-email-error" className="text-[12.5px] text-[#c9361c]">
                 {fieldErrors.email}
@@ -277,7 +330,7 @@ export function InquiryForm({
           <div className="flex items-center justify-between gap-2">
             <span
               id="inquiry-message-label"
-              onClick={focusInquiryInput}
+              onClick={() => focusBoxInput(fluidBoxRef)}
               className="cursor-pointer text-[11px] font-semibold tracking-[0.18em] uppercase text-[#171412]"
             >
               Your Inquiry <span aria-hidden className="text-[#ff4829]">*</span>
@@ -293,9 +346,9 @@ export function InquiryForm({
             ref={fluidBoxRef}
             onClick={(event) => {
               if (event.target instanceof Element && event.target.closest('[role="textbox"]')) return;
-              focusInquiryInput();
+              focusBoxInput(fluidBoxRef);
             }}
-            onBlurCapture={handleFluidBlurCapture}
+            onBlurCapture={(event) => handleBoxBlurCapture("message", message, event)}
             data-invalid={Boolean(fieldErrors.message) || undefined}
             className="overflow-hidden rounded-[12px] border border-[#171412]/18 bg-[#f6f4f0] focus-within:border-[#ff4829] focus-within:ring-2 focus-within:ring-[#ff4829]/25 data-[invalid=true]:border-[#ff4829]"
           >
@@ -336,20 +389,32 @@ export function InquiryForm({
             Usually replies within 1–2 days
           </p>
 
-          <button
+          <ChromaticButton
             type="submit"
             disabled={submitting}
             aria-busy={submitting}
-            className="inline-flex items-center gap-2.5 rounded-full bg-[#171412] px-6 py-3 text-[12px] font-semibold tracking-[0.12em] uppercase text-[#f6f4f0] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#ff4829] disabled:opacity-50"
+            color="#b126ff"
+            colorMode="spectrum"
+            speed={0.7}
+            paused={false}
+            phase={0}
+            feather={100}
+            projectionScale={174.7}
+            intensity={1.4}
+            grain={0.105}
+            seed={7}
+            borderRadius={50}
+            hoverEffect="brighten"
+            entrance="blur-up"
+            entranceSpeed={1}
+            entranceBlur={10}
+            entranceDistance={20}
+            entranceScale={0.65}
+            className="ea-chromatic-cta"
           >
             <span>{submitting ? "Sending..." : "Send Inquiry"}</span>
-            <span
-              aria-hidden
-              className="inline-flex size-5 items-center justify-center rounded-full bg-[#ff4829] text-[#f6f4f0]"
-            >
-              <ArrowUpRightIcon className="size-3.5" strokeWidth={2.25} />
-            </span>
-          </button>
+            <ArrowUpRightIcon aria-hidden className="size-4 shrink-0" strokeWidth={2.2} />
+          </ChromaticButton>
         </div>
       </div>
     </form>

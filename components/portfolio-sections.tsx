@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import Image from "next/image";
-import { InquiryForm } from "@/components/inquiry-form";
+import { LazyInquiryForm } from "@/components/lazy-inquiry-form";
 import {
   ProjectInquireButton,
   ProjectsBubbleSection,
@@ -312,6 +312,8 @@ export function PortfolioSections() {
                       alt={project.image.alt}
                       width={1280}
                       height={720}
+                      loading="lazy"
+                      decoding="async"
                       sizes="(min-width: 1440px) 660px, (min-width: 768px) 46vw, 94vw"
                       className="h-full w-full object-cover"
                     />
@@ -452,7 +454,7 @@ export function PortfolioSections() {
 
               <hr className="mb-7 h-[2px] w-[52px] border-0 bg-[#ff4829]" />
 
-              <InquiryForm
+              <LazyInquiryForm
                 recipientName="Elias Monroe"
                 recipientEmail="hello@eliasmonroe.com"
               />

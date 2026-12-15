@@ -1,5 +1,5 @@
-import Image from "next/image";
 import { ArrowUpIcon, ArrowUpRightIcon } from "lucide-react";
+import { FooterAmbientVideo } from "@/components/footer-video";
 import { LineShadowText } from "@/components/ui/line-shadow-text";
 
 const NAV_LINKS = [
@@ -26,32 +26,8 @@ const ELSEWHERE_LINKS = [
 
 export function SiteFooter() {
   return (
-    <footer className="relative isolate overflow-hidden bg-[#171412] text-[#f6f4f0] font-sans">
-      {/* Full-bleed ambient video background with reduced-motion static poster fallback */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-        <video
-          className="h-full w-full object-cover object-center motion-reduce:hidden"
-          src="/grass-video-1280x720.mp4"
-          poster="/footer-grass-poster.webp"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          tabIndex={-1}
-          disablePictureInPicture
-          disableRemotePlayback
-        />
-        <Image
-          src="/footer-grass-poster.webp"
-          alt=""
-          fill
-          sizes="100vw"
-          className="hidden object-cover object-center motion-reduce:block"
-        />
-        {/* Tonal charcoal ink scrim preserving video warmth while keeping every text line crisp */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#171412]/80 via-[#171412]/50 to-[#171412]/88" />
-      </div>
+    <footer className="ea-defer-paint relative isolate overflow-hidden bg-[#171412] text-[#f6f4f0] font-sans">
+      <FooterAmbientVideo />
 
       {/* Top editorial masthead + 3-column directory */}
       <div className="ea-section-wrap relative z-10 py-20 sm:py-24 lg:py-28">

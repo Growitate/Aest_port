@@ -211,6 +211,31 @@ html .ea-hero {
   width: 2px;
 }
 
+/* Single-line FluidTyping variant for Name and Email inputs */
+.ea-fluid-field .fluid-typing-stage[data-fluid-typing-mode="manual"] {
+  justify-content: center;
+  padding: 0 14px;
+}
+
+.ea-fluid-field .fluid-typing-stage[data-fluid-typing-mode="manual"] .fluid-typing-copy {
+  align-items: center;
+  font-size: 14px;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.ea-fluid-field .fluid-typing-input {
+  min-height: 1.4em;
+  white-space: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.ea-fluid-field .fluid-typing-input::-webkit-scrollbar {
+  display: none;
+}
+
 /* Transparent Liquid Glass navbar logo (commanding centerpiece of the header, no box) */
 .ea-nav-logo-glass {
   position: relative;
@@ -257,8 +282,9 @@ html .ea-hero {
   }
 }
 
-/* Chromatic header CTA button sizing and editorial typography alignment */
-.ea-nav-cta .ea-nav-chromatic {
+/* Chromatic CTA button sizing and editorial typography alignment */
+.ea-nav-cta .ea-nav-chromatic,
+.ea-chromatic-cta {
   font-family: var(--font-ea-sans, var(--font-figtree), var(--font-inter), sans-serif);
   font-size: 12.5px;
   font-weight: 600;
@@ -266,8 +292,14 @@ html .ea-hero {
   text-transform: uppercase;
 }
 
-/* Keep CONTACT label and icon crisp across bright yellow, cyan, and lime spectrum phases */
-.ea-nav-cta .ea-nav-chromatic .chromatic-button-content {
+.ea-chromatic-cta {
+  min-width: 196px;
+  padding: 0 24px;
+}
+
+/* Keep CTA label and icon crisp across bright yellow, cyan, and lime spectrum phases */
+.ea-nav-cta .ea-nav-chromatic .chromatic-button-content,
+.ea-chromatic-cta .chromatic-button-content {
   z-index: 1;
   color: #ffffff;
   text-shadow:
@@ -275,7 +307,8 @@ html .ea-hero {
     0 0 8px rgb(12 10 14 / 0.65);
 }
 
-.ea-nav-cta .ea-nav-chromatic .chromatic-button-content::before {
+.ea-nav-cta .ea-nav-chromatic .chromatic-button-content::before,
+.ea-chromatic-cta .chromatic-button-content::before {
   content: "";
   position: absolute;
   inset: -5px -12px;
@@ -291,7 +324,8 @@ html .ea-hero {
   pointer-events: none;
 }
 
-.ea-nav-cta .ea-nav-chromatic .chromatic-button-content svg {
+.ea-nav-cta .ea-nav-chromatic .chromatic-button-content svg,
+.ea-chromatic-cta .chromatic-button-content svg {
   filter:
     drop-shadow(0 1px 2px rgb(12 10 14 / 0.9))
     drop-shadow(0 0 6px rgb(12 10 14 / 0.55));
@@ -331,4 +365,11 @@ html .ea-hero {
     min-height: 46px;
     padding: 0 20px;
   }
+}
+
+/* Skip off-screen layout/paint work for deep below-the-fold sections during initial load */
+#skills,
+.ea-defer-paint {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 760px;
 }

@@ -114,6 +114,29 @@ const DEMO_PROPS: EliasProps = {
     { label: "Goodreads", href: "https://goodreads.com" },
     { label: "X", href: "https://x.com" },
   ],
+  splash: {
+    drawAt: 0.02,
+    drawDuration: 0.32,
+    floodAt: 0.24,
+    floodDuration: 0.28,
+    openAt: 0.52,
+    openDuration: 0.42,
+    fontTimeout: 0.18,
+  },
+  motion: {
+    delays: {
+      nav: 0,
+      first: 0.03,
+      last: 0.1,
+      portrait: 0.15,
+      book: 0.22,
+      pad: 0.26,
+      intro: 0.3,
+      socials: 0.4,
+    },
+    letterStagger: 0.03,
+    spotlight: { radius: 145, readyAfter: 0.55 },
+  },
 };
 
 export function EliasDemo() {

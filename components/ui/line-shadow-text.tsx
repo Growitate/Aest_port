@@ -1,30 +1,22 @@
-"use client";
-
 import type { CSSProperties, HTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
-import { motion, type MotionProps } from "motion/react";
 
-const MOTION_TAGS = {
-  span: motion.span,
-  div: motion.div,
-  p: motion.p,
-  h1: motion.h1,
-  h2: motion.h2,
-  h3: motion.h3,
-  h4: motion.h4,
-  h5: motion.h5,
-  h6: motion.h6,
-  a: motion.a,
-  label: motion.label,
-  strong: motion.strong,
-  em: motion.em,
-} as const;
+export type LineShadowTag =
+  | "span"
+  | "div"
+  | "p"
+  | "h1"
+  | "h2"
+  | "h3"
+  | "h4"
+  | "h5"
+  | "h6"
+  | "a"
+  | "label"
+  | "strong"
+  | "em";
 
-export type LineShadowTag = keyof typeof MOTION_TAGS;
-
-export interface LineShadowTextProps
-  extends Omit<HTMLAttributes<HTMLElement>, keyof MotionProps>,
-    MotionProps {
+export interface LineShadowTextProps extends HTMLAttributes<HTMLElement> {
   shadowColor?: string;
   as?: LineShadowTag;
 }
@@ -37,7 +29,7 @@ export function LineShadowText({
   style,
   ...props
 }: LineShadowTextProps) {
-  const MotionComponent = MOTION_TAGS[as];
+  const Component = as;
   const content = typeof children === "string" ? children : null;
 
   if (!content) {
@@ -45,7 +37,7 @@ export function LineShadowText({
   }
 
   return (
-    <MotionComponent
+    <Component
       style={{ "--shadow-color": shadowColor, ...style } as CSSProperties}
       className={cn(
         "relative z-0 inline-flex",
@@ -59,6 +51,6 @@ export function LineShadowText({
       {...props}
     >
       {content}
-    </MotionComponent>
+    </Component>
   );
 }
